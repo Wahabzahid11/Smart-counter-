@@ -1,0 +1,874 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Smart Counter / اسمارٹ کاؤنٹر</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #ffffff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .top-btn {
+    padding: 9px 8px;
+    border: none;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s;
+    flex: 1;
+    text-align: center;
+    line-height: 1.35;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .top-btn:active {
+    transform: scale(0.95);
+  }
+
+  .btn-target {
+    background: rgba(56, 189, 248, 0.2);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+
+  .btn-history {
+    background: rgba(168, 85, 247, 0.2);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+  }
+
+  .btn-complaint {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+  }
+
+  /* Counter Display Area */
+  .display-container {
+    text-align: center;
+    margin-top: 6px;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .mode-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+
+  .mode-badge.reverse {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+  }
+
+  #count-display {
+    font-size: 4.8rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    text-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    transition: transform 0.1s ease, color 0.2s;
+  }
+
+  .pop {
+    transform: scale(1.08);
+  }
+
+  /* Live Speed & Time Stats Bar */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+    width: 100%;
+  }
+
+  .stat-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 10.5px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .stat-value {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.highlight {
+    color: #38bdf8;
+  }
+
+  /* Big Center Count Button */
+  .center-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+  }
+
+  #count-btn {
+    width: 215px;
+    height: 215px;
+    border-radius: 50%;
+    border: 6px solid rgba(255, 255, 255, 0.15);
+    background: radial-gradient(circle at 30% 30%, #3b82f6, #1d4ed8);
+    color: white;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 15px 35px rgba(29, 78, 216, 0.5), inset 0 4px 10px rgba(255, 255, 255, 0.3);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+  }
+
+  #count-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 5px 15px rgba(29, 78, 216, 0.4);
+  }
+
+  #count-btn span {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.85;
+    margin-top: 6px;
+    line-height: 1.3;
+  }
+
+  /* Bottom Reset Button */
+  .bottom-bar {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 6px;
+  }
+
+  #reset-btn {
+    width: 100%;
+    max-width: 280px;
+    padding: 13px;
+    border: none;
+    border-radius: 14px;
+    background: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  #reset-btn:active {
+    transform: scale(0.96);
+    background: rgba(239, 68, 68, 0.3);
+  }
+
+  /* Modal / Popup Styling */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 22px;
+    width: 100%;
+    max-width: 390px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-box h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+    color: #f8fafc;
+    line-height: 1.4;
+  }
+
+  .modal-box p {
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .bilingual-desc {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #fff;
+    font-size: 18px;
+    text-align: center;
+    margin-bottom: 14px;
+    outline: none;
+  }
+
+  .modal-input:focus {
+    border-color: #38bdf8;
+  }
+
+  .modal-error {
+    color: #f87171;
+    font-size: 12.5px;
+    margin-top: -8px;
+    margin-bottom: 12px;
+    display: none;
+    line-height: 1.4;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .modal-btn {
+    flex: 1;
+    padding: 11px 8px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .btn-confirm {
+    background: #3b82f6;
+    color: white;
+  }
+
+  .btn-whatsapp {
+    background: #22c55e;
+    color: white;
+  }
+
+  .btn-cancel {
+    background: #334155;
+    color: #cbd5e1;
+  }
+
+  .btn-clear-hist {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+
+  /* History List Styling */
+  .history-list {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+  }
+
+  .history-item {
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 12.5px;
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #f8fafc;
+    flex-wrap: wrap;
+  }
+
+  .history-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.18);
+    color: #38bdf8;
+  }
+
+  .history-tag.rev {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+  }
+
+  .history-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #cbd5e1;
+    font-size: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .history-time-stamp {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  .empty-history {
+    color: #64748b;
+    font-size: 13.5px;
+    padding: 24px 10px;
+    text-align: center;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Controls: Target Set, History & Complaint -->
+  <div class="top-bar">
+    <button class="top-btn btn-target" onclick="openTargetModal()">🎯 Target Set / ٹارگٹ</button>
+    <button class="top-btn btn-history" onclick="openHistoryModal()">📜 History / ہسٹری</button>
+    <button class="top-btn btn-complaint" onclick="openComplaintModal()">💬 Complaint / رابطہ</button>
+  </div>
+
+  <!-- Count Display & Live Timing Metrics -->
+  <div class="display-container">
+    <div id="mode-badge" class="mode-badge">Normal Mode • لگاتار گنتی</div>
+    <div id="count-display">0</div>
+
+    <!-- Live Speed & Elapsed Time -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Time<br>کل وقت</div>
+        <div id="total-time-display" class="stat-value">0.00 s</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Last 10 Avg<br>آخری 10 اوسط</div>
+        <div id="avg10-display" class="stat-value highlight">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Overall Avg<br>مجموعی اوسط</div>
+        <div id="avg-all-display" class="stat-value">--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Large Centered Count Button -->
+  <div class="center-area">
+    <button id="count-btn" onclick="handleCount()">
+      COUNT / گنیں
+      <span id="btn-hint">Tap to +1 • گننے کے لیے دبائیں</span>
+    </button>
+  </div>
+
+  <!-- Bottom Reset Button Only -->
+  <div class="bottom-bar">
+    <button id="reset-btn" onclick="resetCounter()">Reset / ری سیٹ</button>
+  </div>
+
+  <!-- Target Set Modal -->
+  <div id="target-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Set Target (Reverse) / ٹارگٹ سیٹ کریں</h3>
+      <div class="bilingual-desc">
+        <div>Enter a number to count down to 0. A sound will play when finished.</div>
+        <div dir="rtl">جتنی بار گننا ہے وہ نمبر لکھیں۔ زیرو ہونے پر آواز آئے گی۔</div>
+      </div>
+      <input type="number" id="target-input" class="modal-input" placeholder="e.g. 100 / مثلاً 100" min="1">
+      <div id="target-error" class="modal-error">
+        Please enter a number of 1 or greater. / براہ کرم 1 یا اس سے بڑا نمبر لکھیں۔
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn btn-confirm" onclick="setReverseTarget()">Start / شروع کریں</button>
+        <button class="modal-btn btn-cancel" onclick="closeModals()">Cancel / کینسل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 410px;">
+      <h3>Session History / ہسٹری ریکارڈ</h3>
+      <div class="bilingual-desc" style="margin-bottom: 10px; font-size: 12px;">
+        <div>Completed & reset sessions with total time and average speed:</div>
+        <div dir="rtl">مکمل ہونے والے سیشنز کا کل وقت اور فی کاؤنٹ اوسط رفتار:</div>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <div class="modal-actions">
+        <button class="modal-btn btn-clear-hist" onclick="clearHistory()">Clear All / سب صاف کریں</button>
+        <button class="modal-btn btn-cancel" onclick="closeModals()">Close / بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complaint / WhatsApp Modal -->
+  <div id="complaint-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Contact & Feature Request<br>رابطہ اور فیچر ریکوئسٹ</h3>
+      <div class="bilingual-desc">
+        <div>For any issue or to request a new feature, please message on <strong>WhatsApp only</strong> (no calls).</div>
+        <div dir="rtl">اگر اس ایپ میں کوئی مسئلہ ہو یا نیا فیچر ایڈ کروانا ہو تو <strong>صرف واٹس ایپ پر میسج کریں</strong> (کال نہ کریں)۔</div>
+      </div>
+      <p style="font-size: 17px; color: #4ade80; font-weight: bold; margin-bottom: 16px;" dir="ltr">
+        +92 331 5028676
+      </p>
+      <div class="modal-actions">
+        <a class="modal-btn btn-whatsapp" href="https://wa.me/923315028676?text=Assalam-o-Alaikum%2C%20I%20want%20to%20contact%20regarding%20the%20Counter%20app.%20%2F%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%DB%8C%DA%A9%D9%85%D8%8C%20%D9%85%D8%AC%DA%BE%DB%92%20%DA%A9%D8%A7%D8%A4%D9%86%D9%B9%D8%B1%20%D8%A7%DB%8C%D9%BE%20%DA%A9%DB%92%20%D8%A8%D8%A7%D8%B1%DB%92%20%D9%85%DB%8C%DA%BA%20%D8%A8%D8%A7%D8%AA%20%DA%A9%D8%B1%D9%86%DB%8C%20%DB%81%DB%92%DB%94" target="_blank" rel="noopener noreferrer">
+          WhatsApp Message / واٹس ایپ میسج
+        </a>
+        <button class="modal-btn btn-cancel" onclick="closeModals()">Close / بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let count = 0;
+  let isReverseMode = false;
+  let lastTarget = 0;
+
+  // Timing & speed tracking variables
+  let sessionStartTime = null;
+  let lastTapTime = null;
+  let tapIntervals = [];
+  let completedTaps = 0;
+  let timerInterval = null;
+  let sessionFinished = false;
+  let historyRecords = [];
+
+  // Load saved history from localStorage
+  try {
+    const saved = localStorage.getItem('smart_counter_history_v2');
+    if (saved) historyRecords = JSON.parse(saved);
+  } catch (e) {
+    historyRecords = [];
+  }
+
+  const display = document.getElementById('count-display');
+  const modeBadge = document.getElementById('mode-badge');
+  const btnHint = document.getElementById('btn-hint');
+  const targetInput = document.getElementById('target-input');
+  const targetError = document.getElementById('target-error');
+
+  const totalTimeDisplay = document.getElementById('total-time-display');
+  const avg10Display = document.getElementById('avg10-display');
+  const avgAllDisplay = document.getElementById('avg-all-display');
+
+  // Format duration cleanly in ms or seconds/minutes
+  function formatDuration(ms) {
+    if (ms === null || ms === undefined || isNaN(ms)) return '--';
+    if (ms < 1000) {
+      return `${Math.round(ms)} ms`;
+    }
+    const totalSec = ms / 1000;
+    if (totalSec < 60) {
+      return `${totalSec.toFixed(2)} s`;
+    }
+    const mins = Math.floor(totalSec / 60);
+    const secs = (totalSec % 60).toFixed(1);
+    return `${mins}m ${secs}s`;
+  }
+
+  // Format average interval with both ms and seconds clarity
+  function formatAvgSpeed(ms) {
+    if (!ms || ms <= 0) return '--';
+    if (ms < 1000) {
+      return `${Math.round(ms)} ms (${(ms / 1000).toFixed(2)}s)`;
+    }
+    return `${(ms / 1000).toFixed(2)} s (${Math.round(ms)}ms)`;
+  }
+
+  function startLiveTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (sessionStartTime && !sessionFinished) {
+        const elapsed = performance.now() - sessionStartTime;
+        totalTimeDisplay.textContent = formatDuration(elapsed);
+      }
+    }, 50);
+  }
+
+  function stopLiveTimer(finalElapsedMs) {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    if (finalElapsedMs !== undefined) {
+      totalTimeDisplay.textContent = formatDuration(finalElapsedMs);
+    }
+  }
+
+  function updateSpeedMetrics() {
+    if (tapIntervals.length === 0) {
+      avg10Display.textContent = '--';
+      avgAllDisplay.textContent = '--';
+      return;
+    }
+
+    // Overall average interval
+    const totalSum = tapIntervals.reduce((acc, val) => acc + val, 0);
+    const overallAvg = totalSum / tapIntervals.length;
+
+    // Last 10 counts average interval
+    const last10 = tapIntervals.slice(-10);
+    const last10Sum = last10.reduce((acc, val) => acc + val, 0);
+    const last10Avg = last10Sum / last10.length;
+
+    avg10Display.textContent = formatDuration(last10Avg);
+    avgAllDisplay.textContent = formatDuration(overallAvg);
+  }
+
+  function saveSessionToHistory(totalElapsedMs) {
+    if (completedTaps <= 0) return;
+
+    const totalIntervalSum = tapIntervals.reduce((acc, val) => acc + val, 0);
+    const avgMs = tapIntervals.length > 0 ? totalIntervalSum / tapIntervals.length : 0;
+
+    const last10 = tapIntervals.slice(-10);
+    const avg10Ms = last10.length > 0 ? last10.reduce((acc, val) => acc + val, 0) / last10.length : 0;
+
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const dateStr = now.toLocaleDateString();
+
+    const record = {
+      id: Date.now(),
+      isReverse: isReverseMode,
+      modeText: isReverseMode
+        ? `Reverse Target / الٹی گنتی (${lastTarget} → 0)`
+        : `Normal Count / لگاتار گنتی (0 → ${completedTaps})`,
+      counts: completedTaps,
+      totalTimeMs: totalElapsedMs,
+      avgMs: avgMs,
+      avg10Ms: avg10Ms,
+      timestamp: `${dateStr} • ${timeStr}`
+    };
+
+    historyRecords.unshift(record);
+    if (historyRecords.length > 50) historyRecords.pop();
+
+    try {
+      localStorage.setItem('smart_counter_history_v2', JSON.stringify(historyRecords));
+    } catch (e) {
+      console.log('Storage error', e);
+    }
+  }
+
+  function resetTimingState() {
+    stopLiveTimer();
+    sessionStartTime = null;
+    lastTapTime = null;
+    tapIntervals = [];
+    completedTaps = 0;
+    sessionFinished = false;
+    totalTimeDisplay.textContent = '0.00 s';
+    avg10Display.textContent = '--';
+    avgAllDisplay.textContent = '--';
+  }
+
+  // Pleasant dual-tone Web Audio API chime when reverse countdown hits 0
+  function playCompletionSound() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioContext();
+
+      [0, 0.25].forEach((delay, index) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(index === 0 ? 660 : 880, ctx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.4, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + 0.35);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.35);
+      });
+    } catch (e) {
+      console.log('Audio not supported', e);
+    }
+
+    if (navigator.vibrate) {
+      navigator.vibrate([200, 100, 300]);
+    }
+  }
+
+  function updateDisplay(color = '#ffffff') {
+    display.textContent = count;
+    display.style.color = color;
+    display.classList.remove('pop');
+    void display.offsetWidth;
+    display.classList.add('pop');
+  }
+
+  function recordTapTiming() {
+    const now = performance.now();
+    if (sessionStartTime === null) {
+      sessionStartTime = now;
+      lastTapTime = now;
+      startLiveTimer();
+    } else {
+      const interval = now - lastTapTime;
+      tapIntervals.push(interval);
+      lastTapTime = now;
+      updateSpeedMetrics();
+    }
+    completedTaps++;
+  }
+
+  function handleCount() {
+    if (navigator.vibrate) {
+      navigator.vibrate(35);
+    }
+
+    if (!isReverseMode) {
+      recordTapTiming();
+      count++;
+      updateDisplay('#ffffff');
+    } else {
+      if (count > 0) {
+        recordTapTiming();
+        count--;
+        if (count === 0) {
+          sessionFinished = true;
+          const finalElapsed = sessionStartTime ? performance.now() - sessionStartTime : 0;
+          stopLiveTimer(finalElapsed);
+          saveSessionToHistory(finalElapsed);
+          updateDisplay('#4ade80');
+          playCompletionSound();
+        } else {
+          updateDisplay('#fbbf24');
+        }
+      } else {
+        playCompletionSound();
+      }
+    }
+  }
+
+  function resetCounter() {
+    if (completedTaps > 0 && !sessionFinished) {
+      const elapsed = sessionStartTime ? performance.now() - sessionStartTime : 0;
+      saveSessionToHistory(elapsed);
+    }
+
+    resetTimingState();
+
+    if (isReverseMode && lastTarget > 0) {
+      isReverseMode = false;
+      lastTarget = 0;
+      count = 0;
+      modeBadge.textContent = 'Normal Mode • لگاتار گنتی';
+      modeBadge.classList.remove('reverse');
+      btnHint.textContent = 'Tap to +1 • گننے کے لیے دبائیں';
+    } else {
+      count = 0;
+    }
+    updateDisplay('#ffffff');
+  }
+
+  // Modals Controls
+  function openTargetModal() {
+    targetInput.value = '';
+    targetError.style.display = 'none';
+    document.getElementById('target-modal').classList.add('active');
+    setTimeout(() => targetInput.focus(), 100);
+  }
+
+  function openHistoryModal() {
+    renderHistoryList();
+    document.getElementById('history-modal').classList.add('active');
+  }
+
+  function openComplaintModal() {
+    document.getElementById('complaint-modal').classList.add('active');
+  }
+
+  function closeModals() {
+    document.getElementById('target-modal').classList.remove('active');
+    document.getElementById('history-modal').classList.remove('active');
+    document.getElementById('complaint-modal').classList.remove('active');
+  }
+
+  function renderHistoryList() {
+    const listEl = document.getElementById('history-list');
+    if (historyRecords.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-history">
+          No history recorded yet.<br>
+          ابھی تک کوئی ریکارڈ محفوظ نہیں ہے۔
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = historyRecords.map(item => `
+      <div class="history-item">
+        <div class="history-header">
+          <span>Total Count / کل گنتی: ${item.counts}</span>
+          <span class="history-tag ${item.isReverse ? 'rev' : ''}">${item.modeText}</span>
+        </div>
+        <div class="history-metrics">
+          <div class="metric-row">
+            <span>⏱ Total Time / کل وقت:</span>
+            <strong style="color:#fff;">${formatDuration(item.totalTimeMs)}</strong>
+          </div>
+          <div class="metric-row">
+            <span>🔟 Last 10 Avg / آخری 10 اوسط:</span>
+            <strong style="color:#c084fc;">${formatAvgSpeed(item.avg10Ms)}</strong>
+          </div>
+          <div class="metric-row">
+            <span>⚡ Overall Avg / مجموعی اوسط:</span>
+            <strong style="color:#38bdf8;">${formatAvgSpeed(item.avgMs)}</strong>
+          </div>
+        </div>
+        <div class="history-time-stamp">${item.timestamp}</div>
+      </div>
+    `).join('');
+  }
+
+  function clearHistory() {
+    historyRecords = [];
+    try {
+      localStorage.removeItem('smart_counter_history_v2');
+    } catch (e) {}
+    renderHistoryList();
+  }
+
+  function setReverseTarget() {
+    const val = parseInt(targetInput.value, 10);
+    if (val && val > 0) {
+      if (completedTaps > 0 && !sessionFinished) {
+        const elapsed = sessionStartTime ? performance.now() - sessionStartTime : 0;
+        saveSessionToHistory(elapsed);
+      }
+
+      resetTimingState();
+      targetError.style.display = 'none';
+      isReverseMode = true;
+      lastTarget = val;
+      count = val;
+      modeBadge.textContent = `Reverse Target: ${val} • الٹی گنتی`;
+      modeBadge.classList.add('reverse');
+      btnHint.textContent = 'Tap to -1 • الٹی گنتی';
+      updateDisplay('#fbbf24');
+      closeModals();
+    } else {
+      targetError.style.display = 'block';
+    }
+  }
+
+  // Keyboard support (Spacebar to count, Enter to confirm target, Escape to close)
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('target-modal').classList.contains('active')) {
+      if (e.key === 'Enter') setReverseTarget();
+      if (e.key === 'Escape') closeModals();
+      return;
+    }
+    if (
+      document.getElementById('complaint-modal').classList.contains('active') ||
+      document.getElementById('history-modal').classList.contains('active')
+    ) {
+      if (e.key === 'Escape') closeModals();
+      return;
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      handleCount();
+    }
+  });
+</script>
+</body>
+</html>
+```
